@@ -1,0 +1,77 @@
+@extends('layouts.app')
+
+@section('title', 'Daftar Laporan Meeting')
+
+@section('content')
+    <div class="container">
+        <h1 class="h4 mb-3">Daftar Laporan Meeting</h1>
+
+        {{-- Filter --}}
+        <form method="GET" action="{{ route('meeting.index') }}" class="row g-3 mb-4">
+            <div class="col-md-3">
+                <label class="form-label">Tanggal Mulai</label>
+                <input type="date" name="start_date" value="{{ request('start_date') }}" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Tanggal Akhir</label>
+                <input type="date" name="end_date" value="{{ request('end_date') }}" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Divisi</label>
+                <input type="text" name="divisi" value="{{ request('divisi') }}" class="form-control"
+                    placeholder="Isi Divisi">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Sub Divisi</label>
+                <input type="text" name="sub_divisi" value="{{ request('sub_divisi') }}" class="form-control"
+                    placeholder="Isi Sub Divisi">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                @if (count($reports) > 0)
+                    <a href="{{ route('meeting.export', request()->query()) }}" class="btn btn-success">
+                        Export CSV
+                    </a>
+                @endif
+            </div>
+        </form>
+
+        {{-- Tabel --}}
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Divisi</th>
+                        <th>Sub Divisi</th>
+                        <th>Peserta</th>
+                        <th>Notulen</th>
+                        <th>Waktu Rapat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($reports as $report)
+                        <tr>
+                            <td>{{ $loop->iteration }}</td>
+                            <td>{{ $report->divisi }}</td>
+                            <td>{{ $report->sub_divisi }}</td>
+                            <td>{{ implode(', ', $report->peserta ?? []) }}</td>
+                            <td>
+                                <ul class="mb-0">
+                                    @foreach ($report->notulen ?? [] as $point)
+                                        <li>{{ $point }}</li>
+                                    @endforeach
+                                </ul>
+                            </td>
+                            <td>{{ $report->waktu_rapat }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Belum ada laporan</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endsection

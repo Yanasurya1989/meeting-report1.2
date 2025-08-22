@@ -187,18 +187,22 @@
             data-bs-toggle="tooltip" data-bs-placement="right" title="Dashboard">
             <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
         </a>
-        <a href="{{ route('users.index') }}" class="{{ request()->is('users*') ? 'active' : '' }}"
-            data-bs-toggle="tooltip" data-bs-placement="right" title="Users">
-            <i class="bi bi-people"></i> <span>Users</span>
+
+        {{-- <a href="{{ route('meeting.create') }}" class="{{ request()->is('meeting/create') ? 'active' : '' }}"
+            data-bs-toggle="tooltip" data-bs-placement="right" title="Tambah Meeting">
+            <i class="bi bi-calendar-plus"></i> <span>Tambah Meeting</span>
+        </a> --}}
+
+        <a href="{{ route('meeting.index') }}" class="{{ request()->is('meeting') ? 'active' : '' }}"
+            data-bs-toggle="tooltip" data-bs-placement="right" title="Daftar Meeting">
+            <i class="bi bi-list-check"></i> <span>Daftar Meeting</span>
         </a>
-        <a href="{{ route('divisions.index') }}" class="{{ request()->is('divisions*') ? 'active' : '' }}"
-            data-bs-toggle="tooltip" data-bs-placement="right" title="Divisi">
-            <i class="bi bi-diagram-3"></i> <span>Divisi</span>
+
+        <a href="{{ route('meeting.create') }}" class="{{ request()->is('meeting/create') ? 'active' : '' }}"
+            data-bs-toggle="tooltip" data-bs-placement="right" title="Tambah Meeting">
+            <i class="bi bi-calendar-plus"></i> <span>Tambah Meeting</span>
         </a>
-        <a href="{{ route('subdivisions.index') }}" class="{{ request()->is('subdivisions*') ? 'active' : '' }}"
-            data-bs-toggle="tooltip" data-bs-placement="right" title="Sub Divisi">
-            <i class="bi bi-diagram-2"></i> <span>Sub Divisi</span>
-        </a>
+
 
         <div class="sidebar-footer">
             <form action="{{ route('logout') }}" method="POST">
@@ -251,9 +255,7 @@
     {{-- Bootstrap JS --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    {{-- Extra Scripts --}}
-    @stack('scripts')
-
+    {{-- Global Custom Script --}}
     <script>
         // Tooltip
         document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
@@ -289,6 +291,9 @@
             }
         }
     </script>
+
+    {{-- Extra Scripts --}}
+    @stack('scripts')
 </body>
 
 </html>

@@ -133,14 +133,36 @@
         }
     }
 
+    // function capturePhoto() {
+    //     canvas.width = video.videoWidth;
+    //     canvas.height = video.videoHeight;
+    //     canvas.getContext('2d').drawImage(video, 0, 0);
+    //     const imgData = canvas.toDataURL('image/png');
+    //     photoInput.value = imgData;
+    //     preview.src = imgData;
+    // }
+
     function capturePhoto() {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        canvas.getContext('2d').drawImage(video, 0, 0);
-        const imgData = canvas.toDataURL('image/png');
+        const ctx = canvas.getContext('2d');
+
+        // target lebar 800px (hemat), tinggi ikut rasio video
+        const targetW = 800;
+        const ratio = video.videoWidth / video.videoHeight || (4 / 3);
+        const targetH = Math.round(targetW / ratio);
+
+        canvas.width = targetW;
+        canvas.height = targetH;
+
+        // gambar ke canvas dengan ukuran baru
+        ctx.drawImage(video, 0, 0, targetW, targetH);
+
+        // export ke JPEG kualitas 0.8 (80%)
+        const imgData = canvas.toDataURL('image/jpeg', 0.8);
+
         photoInput.value = imgData;
         preview.src = imgData;
     }
+
 
     window.addEventListener('DOMContentLoaded', startCamera);
     document.getElementById('captureAgain').addEventListener('click', capturePhoto);

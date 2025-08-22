@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\MeetingReport;
 use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Intervention\Image\Facades\Image;
 
 class MeetingReportController extends Controller
 {
@@ -13,7 +16,7 @@ class MeetingReportController extends Controller
         return view('meeting.create');
     }
 
-    public function store(Request $request)
+    public function storeHapusNanti(Request $request)
     {
         $request->validate([
             'notulen' => 'required|array|min:1',
@@ -30,6 +33,68 @@ class MeetingReportController extends Controller
             'peserta' => $request->peserta ?? [],
             'capture_image' => $request->capture_image,
             'waktu_rapat' => $request->waktu_rapat,
+        ]);
+
+        return redirect()->back()->with('success', 'Laporan meeting berhasil disimpan!');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'notulen'       => 'required|array|min:1',
+            'notulen.*'     => 'required|string',
+            'divisi'        => 'required|string',
+            'sub_divisi'    => 'nullable|string',
+            'peserta'       => 'nullable|array',
+            'waktu_rapat'   => 'required|string',
+            'capture_image' => 'nullable|string', // dataURL base64 dari canvas
+        ]);
+
+        $photoPath = null;
+
+        // === Resize + compress image (jika ada) ===
+        if ($request->filled('capture_image')) {
+            try {
+                $dataUrl = $request->capture_image;
+
+                // Ambil base64-nya (buang prefix "data:image/...;base64,")
+                if (str_contains($dataUrl, ',')) {
+                    [$meta, $base64] = explode(',', $dataUrl, 2);
+                } else {
+                    $base64 = $dataUrl;
+                }
+
+                $binary = base64_decode($base64);
+
+                $image = Image::make($binary)
+                    ->orientate()
+                    ->resize(800, null, function ($constraint) {
+                        $constraint->aspectRatio();
+                        $constraint->upsize();
+                    })
+                    ->encode('jpg', 80);
+
+
+                $filename = 'meeting_' . now()->format('Ymd_His') . '_' . Str::random(6) . '.jpg';
+                $dir = 'meeting_photos';
+
+                Storage::disk('public')->put($dir . '/' . $filename, (string) $image);
+
+
+                $photoPath = $dir . '/' . $filename;
+            } catch (\Throwable $e) {
+
+                $photoPath = null;
+            }
+        }
+
+        MeetingReport::create([
+            'notulen'       => $request->notulen,
+            'divisi'        => $request->divisi,
+            'sub_divisi'    => $request->sub_divisi,
+            'peserta'       => $request->peserta ?? [],
+            'capture_image' => $photoPath, // sekarang berisi PATH, bukan base64
+            'waktu_rapat'   => $request->waktu_rapat,
         ]);
 
         return redirect()->back()->with('success', 'Laporan meeting berhasil disimpan!');

@@ -163,7 +163,6 @@
         preview.src = imgData;
     }
 
-
     window.addEventListener('DOMContentLoaded', startCamera);
     document.getElementById('captureAgain').addEventListener('click', capturePhoto);
 </script>

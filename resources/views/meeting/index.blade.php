@@ -53,9 +53,18 @@
                     @forelse($reports as $report)
                         <tr>
                             <td>{{ $loop->iteration }}</td>
-                            <td>{{ $report->divisi }}</td>
-                            <td>{{ $report->sub_divisi }}</td>
-                            <td>{{ implode(', ', $report->peserta ?? []) }}</td>
+                            {{-- <td>{{ $report->divisi }}</td>
+                            <td>{{ $report->sub_divisi }}</td> --}}
+                            <td>{{ $report->divisiRelasi?->nama ?? '-' }}</td>
+                            <td>{{ $report->subDivisiRelasi?->nama ?? '-' }}</td>
+                            {{-- <td>{{ implode(', ', $report->peserta ?? []) }}</td> --}}
+                            <td>
+                                @forelse($report->pesertaUsers as $peserta)
+                                    <span class="badge bg-primary">{{ $peserta->name }}</span>
+                                @empty
+                                    <span class="text-muted">-</span>
+                                @endforelse
+                            </td>
                             <td>
                                 <ul class="mb-0">
                                     @foreach ($report->notulen ?? [] as $point)

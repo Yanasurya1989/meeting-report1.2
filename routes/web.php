@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MeetingReportController;
+use App\Http\Controllers\DivisiController;
 
 Route::get('/', function () {
     return redirect('/login');
@@ -26,13 +27,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/meeting/store', [MeetingReportController::class, 'store'])->name('meeting.store');
 });
 
-// routes/web.php
-use App\Http\Controllers\DivisiController;
-
 Route::get('/divisi/list', [DivisiController::class, 'getDivisi'])->name('divisi.list');
 Route::get('/divisi/{id}/subdivisi', [DivisiController::class, 'getSubDivisi'])->name('divisi.subdivisi');
 Route::get('/subdivisi/{id}/peserta', [DivisiController::class, 'getPeserta'])->name('subdivisi.peserta');
 
-// routes/web.php
+
 Route::get('/meeting', [MeetingReportController::class, 'index'])->name('meeting.index');
 Route::get('/meeting/export', [MeetingReportController::class, 'export'])->name('meeting.export');
